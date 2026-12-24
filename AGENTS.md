@@ -333,7 +333,7 @@ storage URL, so a download link is a plain `<a>`, never an Inertia visit.
   the file without an account. An unknown value stops the boot. Request specs set it with
   `download_mode: 'public'`.
 - In both modes an unpublished file or resource is a 404, and a restricted resource is blocked
-  for everyone but admins.
+  for everyone but admins signed in on the site; a CLI token never downloads one.
 - Counting: a signed-in download increments the user's row (`user_downloads`) and
   `download_count`; an anonymous one adds 1 to `anonymous_download_count`. Nothing about an
   anonymous visitor is read or stored, and its response sets no cookie, so the counts are counts

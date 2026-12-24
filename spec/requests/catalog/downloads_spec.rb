@@ -184,21 +184,17 @@ RSpec.describe 'File downloads', type: :request do
             expect(file.reload.total_download_count).to eq(0)
           end
 
-          it "blocks a restricted resource with JSON 403 for a normal user's token and an anonymous CLI, " \
-             "and sends an admin's token to the file" do
+          it "blocks a restricted resource with JSON 403 for any token, an admin's too, and for an anonymous CLI" do
             restricted = create_download_file(create_download_resource(restricted: true))
 
-            refused = [bearer(cli_token), { 'X-QUL-Client' => 'qul' }]
+            admin_token = cli_token(create_account(role: :admin))
+            refused = [bearer(cli_token), bearer(admin_token), { 'X-QUL-Client' => 'qul' }]
             refused.each do |headers|
               get path_for.call(restricted), headers: headers
               expect(response).to have_http_status(:forbidden)
               expect(response.parsed_body).to include('error' => 'restricted')
             end
             expect(restricted.reload.total_download_count).to eq(0)
-
-            get path_for.call(restricted), headers: bearer(cli_token(create_account(role: :admin)))
-            expect(response).to redirect_to(restricted.file.url)
-            expect(restricted.reload.download_count).to eq(1)
           end
         end
       end

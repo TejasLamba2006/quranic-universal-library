@@ -39,7 +39,8 @@ module Catalog
     def send_download(file)
       resource = file.downloadable_resource
       raise ActiveRecord::RecordNotFound unless file.published? && resource.published? && file.file.attached?
-      unless ResourcePage.download_allowed?(resource, current_user)
+      # An admin's token gets no more than a reader's: restricted files need the admin's own session.
+      unless ResourcePage.download_allowed?(resource, bearer_token? ? nil : current_user)
         return refuse(:forbidden, 'restricted', 'This resource is not available for download.')
       end
 
